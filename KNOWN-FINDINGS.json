@@ -1,0 +1,9 @@
+[
+  {
+    "corpus": "authorization-v1.json",
+    "case": "auth-expiry-wins-over-expires-at",
+    "class": "spec-gap",
+    "gap": "SG-1",
+    "note": "The artifact carries expiry and expires_at with different values. authorization-v1.md section 5 rule 5 and verification-v1.md section 5 step 5 make this AUTH_SIGNATURE_INVALID at step 5, which comes before AUTH_EXPIRED at step 11, so section 9.1 gives AUTH_SIGNATURE_INVALID. The corpus and the section 14 table expect AUTH_EXPIRED. Both deny."
+  }
+]
