@@ -1,0 +1,359 @@
+{
+  "keys": [
+    {
+      "kid": "auth-key-1",
+      "alg": "Ed25519",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA8/Bg08dynxA5UFNR0uRHyRCoLveZBjxqhPTmcesTwYg=\n-----END PUBLIC KEY-----\n"
+    },
+    {
+      "kid": "sb-key-1",
+      "alg": "Ed25519",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAfS8Ho98xgotvke6b3hdyjxVL89QtEcGRyCW64RP6wN4=\n-----END PUBLIC KEY-----\n"
+    },
+    {
+      "kid": "portable-key-1",
+      "alg": "Ed25519",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAWiMMGTYK7zzHwZXLzDpCshxAH6Lgx8gVsJaixePuY7g=\n-----END PUBLIC KEY-----\n"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "auth-allow-valid",
+      "description": "valid AuthorizationV1 allow",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-allow-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "auth-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "auth-key-1",
+          "sig": "zR9vkjpXZuZzI3vMY9T6ShNn2Qu999obHQygwkuicmO0b/4DDOCfXDrnqSylSXsf614LLOZX+U/lfcmMbIVpDQ=="
+        }
+      },
+      "expected": {
+        "decision": "ALLOW",
+        "error": null
+      }
+    },
+    {
+      "id": "auth-expired",
+      "description": "expired authorization",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-expired-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "764dd2f9dfe7f7da441545f5b5933ce1b7beecfdea3e944e451b50d0cdb2460f",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712447000,
+        "expiry": 1712447100,
+        "alg": "Ed25519",
+        "kid": "auth-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "auth-key-1",
+          "sig": "bBQLLkunP9pY5+jbdlAsooe8OYC7bEJjq/GBpep0SoeJv1af1x1UR78ifRympWJD2IGTRT8FFwM3FiSr15OjDw=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "EXPIRED"
+      }
+    },
+    {
+      "id": "auth-intent-mismatch",
+      "description": "intent hash mismatch: proposed_action hashes to 8fbb30c... but artifact intent_hash is aaaa...",
+      "proposed_action": {
+        "tool": "payments.charge",
+        "type": "EXECUTE",
+        "params": { "amount": "500", "currency": "USD", "user_id": "user_123" }
+      },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-intent-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "auth-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "auth-key-1",
+          "sig": "anxKmFxWvx/MPkZ3Oy+txKQuSXdKaO7pO02JUxXS+jpE4O/15b7JnVD0WHdT8sZNFiMCrAZ3uj1uCTs11E1pBg=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "INTENT_HASH_MISMATCH"
+      }
+    },
+    {
+      "id": "auth-intent-action-match-1",
+      "description": "proposed_action hash matches authorization intent_hash: ALLOW path with portable key",
+      "proposed_action": {
+        "tool": "payments.charge",
+        "type": "EXECUTE",
+        "params": { "amount": "250", "currency": "USD", "user_id": "user_456" }
+      },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-intent-action-match-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "307883ced02463b4b15c76f188ad1da6df401238c420c1359e838cc4f86ebed1",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "portable-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "portable-key-1",
+          "sig": "e+4woGfubbR/I52KcbKR2hgLHy9OUHZ+fv6grkKMcamqCg8iCUYNC9xWbdWodixGl2VJ66slVRY0z2g7LBWaBg=="
+        }
+      },
+      "expected": {
+        "decision": "ALLOW",
+        "error": null
+      }
+    },
+    {
+      "id": "auth-expiry-wins-over-expires-at",
+      "description": "expiry precedence: expiry is expired (1712447100 < now=1712448050), expires_at is valid (9999999999); verifier MUST use expiry, not expires_at",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-expiry-precedence-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712447100,
+        "expires_at": 9999999999,
+        "alg": "Ed25519",
+        "kid": "portable-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "portable-key-1",
+          "sig": "Gs9ICCw+l8sRKXvmU8kTmr7jexN77pf3ubv6kaIVOd1sREvdxipRMiBgJnQPohdXWh/xVnxKljUGcVb7AA4iCw=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "EXPIRED"
+      }
+    },
+    {
+      "id": "pb-trust-oxdeai-key-allow",
+      "description": "Profile B trust separation: artifact signed by OxDeAI key (portable-key-1, present in trustedKeySets) MUST verify and ALLOW",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "pb-trust-allow-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "portable-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "portable-key-1",
+          "sig": "rs2SSs375pzbTuemXyrw8RUPofVfyy3brEIRZNw26+1ZJ8d+XE9p8/uXl9TPhLXbJ55qv4Zj9mE6WzxWE2AIBw=="
+        }
+      },
+      "expected": {
+        "decision": "ALLOW",
+        "error": null
+      }
+    },
+    {
+      "id": "pb-trust-provider-key-rejected",
+      "description": "Profile B trust separation: artifact claiming signature by provider receipt key (provider-receipt-key-1, NOT in OxDeAI trustedKeySets) MUST be rejected with UNKNOWN_KID",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "pb-trust-allow-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "provider-receipt-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "provider-receipt-key-1",
+          "sig": "rs2SSs375pzbTuemXyrw8RUPofVfyy3brEIRZNw26+1ZJ8d+XE9p8/uXl9TPhLXbJ55qv4Zj9mE6WzxWE2AIBw=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "UNKNOWN_KID"
+      }
+    },
+    {
+      "id": "auth-invalid-signature",
+      "description": "tampered payload invalidates signature",
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "auth-invalid-sig",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "89d739f4d161ed9c8de4319bd2ab140d4d2f7de0d0ae172133cb79cd70187823",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "auth-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "auth-key-1",
+          "sig": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "INVALID_SIGNATURE"
+      }
+    },
+    {
+      "id": "sb-auth-allow-valid",
+      "description": "valid AuthorizationV1 with correct state_hash",
+      "state_snapshot": { "agent_id": "demo-agent", "budget_remaining_usd": 1000, "period": "2024-Q1", "spent_usd": 0 },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "sb-auth-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "d5069a326fe394071669c5160cbd06bd52d88dd2651a5f68f38292de76f35e1c",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "sb-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "sb-key-1",
+          "sig": "iGjNodwiDRt35sTkiWX23D6FTbXHPhrbcJxlSyR3sakQGrsAlumTQ0uuEfWfZ6R4cvhJT4XVHZz3x7BHNTqQAg=="
+        }
+      },
+      "expected": {
+        "decision": "ALLOW",
+        "error": null
+      }
+    },
+    {
+      "id": "sb-auth-state-mismatch",
+      "description": "state_hash does not match state snapshot",
+      "state_snapshot": { "agent_id": "demo-agent", "budget_remaining_usd": 1000, "period": "2024-Q1", "spent_usd": 0 },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "sb-auth-2",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "sb-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "sb-key-1",
+          "sig": "M/bHIWRwgU7DpdkRACW/hucZPlWv5shrJDSHApR9Mj0N0+MZnk5wXpLaFFFU/Q4qGRZ80UXQ7KAumruHl/e4Dw=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "STATE_HASH_MISMATCH"
+      }
+    },
+    {
+      "id": "pep-auth-forged",
+      "description": "forged authorization: intent_hash and state_hash are correct but Ed25519 signature is invalid",
+      "state_snapshot": { "agent_id": "demo-agent", "budget_remaining_usd": 1000, "period": "2024-Q1", "spent_usd": 0 },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "pep-auth-forged-1",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "state_hash": "d5069a326fe394071669c5160cbd06bd52d88dd2651a5f68f38292de76f35e1c",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "sb-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "sb-key-1",
+          "sig": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "INVALID_SIGNATURE"
+      }
+    },
+    {
+      "id": "sb-auth-missing-state-hash",
+      "description": "authorization missing state_hash field",
+      "state_snapshot": { "agent_id": "demo-agent", "budget_remaining_usd": 1000, "period": "2024-Q1", "spent_usd": 0 },
+      "artifact": {
+        "version": "AuthorizationV1",
+        "auth_id": "sb-auth-3",
+        "issuer": "issuer-1",
+        "audience": "pep-gateway.local",
+        "decision": "ALLOW",
+        "intent_hash": "8fbb30c8419a1c88a7799b39d77c77ef19dbdcdf82476bfb6c3d08b644683fa7",
+        "policy_id": "policy-1",
+        "issued_at": 1712448000,
+        "expiry": 1712448600,
+        "alg": "Ed25519",
+        "kid": "sb-key-1",
+        "signature": {
+          "alg": "Ed25519",
+          "kid": "sb-key-1",
+          "sig": "lhhMNh73APKumy8R683N5dWb703+tLzmo+b0PsACJwtHWfgpBRx9QaNXn6fnChcEXeFs8hh9Fo8H+BwFZg+sBw=="
+        }
+      },
+      "expected": {
+        "decision": "DENY",
+        "error": "STATE_HASH_MISSING"
+      }
+    }
+  ]
+}

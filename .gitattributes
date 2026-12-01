@@ -1,0 +1,5 @@
+input/** -text
+INPUT-MANIFEST.sha256 -text
+*.go text eol=lf
+*.md text eol=lf
+*.json text eol=lf

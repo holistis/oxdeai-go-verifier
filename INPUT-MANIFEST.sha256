@@ -1,0 +1,9 @@
+65b8a7eb48e828df9841744c74241cdca936c7c190075b4c0c294ef0424cd0eb *./ISSUE-426.md
+ef6823127b2bb0a0f700c6625808e13003da9f70a089f4ad6c7727c309a6f916 *./SPEC.md
+ae9e4a807052e137513a331d57876da3ee9ba26dcc98680c49db46aec5fbaefd *./docs/spec/artifacts/authorization-v1.md
+0ab7b1afad65194d6faedf4c140dcd892214606e855b30b28f4e0e83e5b6ec75 *./docs/spec/core/canonicalization-v1.md
+a1e2d682a9926f9100f81e5c9afc8693bce9885c7cb64f35b812e5905f0fdd20 *./docs/spec/test-vectors/authorization-precedence-v1.json
+0ba9761e1c31badffb21de7f5746a0b4f588c6ebc2d7113c024738448538961d *./docs/spec/test-vectors/authorization-v1.json
+ad8a1d2573ded7617753f1b39040484607aade737b34dc4fe9c0fbe409c22eb7 *./docs/spec/test-vectors/authorization-wire-encoding-v1.json
+0483ce636f97f69b19a854700535d8fab6bfd8c9ec1f9d3a56423a4fa29cbe82 *./docs/spec/test-vectors/canonicalization-v1.json
+232b2a5ae118b6af8e7b784e0ae0a4075e442fba8b609b5fe2cc533aaceee962 *./docs/spec/verification/verification-v1.md
