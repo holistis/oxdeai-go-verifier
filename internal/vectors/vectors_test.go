@@ -154,9 +154,12 @@ func TestReportFlagsUnclassifiedAndStale(t *testing.T) {
 		{ID: "b", Verdict: "DENY", Code: "C1", Expected: "DENY C1", Result: ResMatch},
 	}}
 	var out bytes.Buffer
-	_, problems := Report(&out, []Corpus{c}, nil)
+	first, problems := Report(&out, []Corpus{c}, nil)
 	if len(problems) != 1 || !strings.Contains(problems[0], "unclassified") {
 		t.Fatalf("want one unclassified problem, got %v", problems)
+	}
+	if first.Unclassified != 1 || first.Classified != 0 || first.Mismatch != 1 || first.Match != 1 {
+		t.Fatalf("totals: %+v", first)
 	}
 	f := []Finding{{Corpus: "x.json", Case: "a", Class: ClassSpecGap, Gap: "SG-9"}, {Corpus: "x.json", Case: "b", Class: ClassSpecGap, Gap: "SG-9"}}
 	out.Reset()
