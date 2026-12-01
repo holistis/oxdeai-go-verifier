@@ -1,12 +1,13 @@
 // Command verify-vectors runs every in-scope corpus and prints one table per
 // corpus. It exits 0 when each case matches or is a classified known
-// finding, 1 when a mismatch is unclassified or an input hash differs, and 2
-// when it cannot run.
+// finding, 1 when a mismatch is unclassified, a finding is stale or an input
+// hash differs, and 2 when it cannot run.
 package main
 
 import (
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -32,50 +33,61 @@ func repoRoot() (string, error) {
 }
 
 func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, out, errOut io.Writer) int {
 	root, err := repoRoot()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(2)
+		fmt.Fprintln(errOut, "error:", err)
+		return 2
 	}
-	input := flag.String("input", filepath.Join(root, "input"), "directory with the pinned spec inputs")
-	manifest := flag.String("manifest", filepath.Join(root, "INPUT-MANIFEST.sha256"), "input hash manifest")
-	findingsPath := flag.String("findings", filepath.Join(root, "KNOWN-FINDINGS.json"), "classified mismatches")
-	flag.Parse()
+	fs := flag.NewFlagSet("verify-vectors", flag.ContinueOnError)
+	fs.SetOutput(errOut)
+	input := fs.String("input", filepath.Join(root, "input"), "directory with the pinned spec inputs")
+	manifest := fs.String("manifest", filepath.Join(root, "INPUT-MANIFEST.sha256"), "input hash manifest")
+	findingsPath := fs.String("findings", filepath.Join(root, "KNOWN-FINDINGS.json"), "classified mismatches")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
 
 	m, err := vectors.CheckManifest(*manifest, *input)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(2)
+		fmt.Fprintln(errOut, "error:", err)
+		return 2
 	}
-	fmt.Printf("input manifest: %d of %d files match their pinned sha256\n", m.OK, m.Total)
+	fmt.Fprintf(out, "input manifest: %d of %d files match their pinned sha256\n", m.OK, m.Total)
 	for _, f := range m.Failed {
-		fmt.Printf("  input problem: %s\n", f)
+		fmt.Fprintf(out, "  input problem: %s\n", f)
 	}
 
 	corpora, err := vectors.RunAll(filepath.Join(*input, "docs", "spec", "test-vectors"))
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(2)
+		fmt.Fprintln(errOut, "error:", err)
+		return 2
 	}
 	findings, err := vectors.LoadFindings(*findingsPath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(2)
+		fmt.Fprintln(errOut, "error:", err)
+		return 2
 	}
-	t, problems := vectors.Report(os.Stdout, corpora, findings)
+	t, problems := vectors.Report(out, corpora, findings)
 
-	fmt.Printf("\nTOTAL: %d cases, %d match, %d mismatch (%d classified, %d unclassified), %d NOT_SUPPORTED, %d step differs\n",
+	fmt.Fprintf(out, "\nTOTAL: %d cases, %d match, %d mismatch (%d classified, %d unclassified), %d NOT_SUPPORTED, %d step differs\n",
 		t.Cases, t.Match, t.Mismatch, t.Classified, t.Unclassified, t.NotSupported, t.StepDiffers)
-	for class, n := range t.ByClass {
-		fmt.Printf("  classified as %s: %d\n", class, n)
+	for _, class := range []string{vectors.ClassImplementationBug, vectors.ClassReferenceBug, vectors.ClassSpecGap} {
+		if n := t.ByClass[class]; n > 0 {
+			fmt.Fprintf(out, "  classified as %s: %d\n", class, n)
+		}
 	}
 	if len(m.Failed) > 0 {
 		problems = append(problems, "input files differ from the pinned manifest")
 	}
 	for _, p := range problems {
-		fmt.Println("PROBLEM:", p)
+		fmt.Fprintln(out, "PROBLEM:", p)
 	}
 	if len(problems) > 0 {
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }
