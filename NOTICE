@@ -1,0 +1,11 @@
+oxdeai-go-verifier
+Copyright 2026 holistis (github.com/holistis)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The directory input/ holds unmodified copies of files from the project oxdeai/oxdeai
+(https://github.com/oxdeai/oxdeai), taken at commit e288167: the specification texts under
+docs/spec, SPEC.md, the locked test vectors under docs/spec/test-vectors, and the text of issue 426.
+Those files belong to their authors and are used here under the license of that project
+(Apache-2.0). Their sha256 values are in INPUT-MANIFEST.sha256. This repository is an independent
+implementation and is not an official OxDeAI implementation.
