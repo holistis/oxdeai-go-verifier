@@ -8,7 +8,7 @@ Scope is verification only: parse, issuer and key resolution, Ed25519, expiry, a
 
 From a clean clone, with Go 1.22 or newer (the runs below used Go 1.27.0 on Windows):
 
-```
+```text
 go run ./cmd/verify-vectors
 go test ./...
 ```
@@ -68,7 +68,7 @@ The Go standard library has no Unicode normalization and external modules are no
 
 ## Tests
 
-`go test ./...` covers canonicalization (including the error codes and the byte order of keys), NFC, every verifier step, each pair of step defects (the earlier step must decide, 105 pairs), the replay and consume rules including a concurrent run, signature encoding edge cases, key resolution, option parsing, the runner and the NOT_SUPPORTED path.
+`go test ./...` covers canonicalization (including the error codes and the byte order of keys), NFC, every verifier step, each pair of step defects (the earlier step must decide, 105 pairs), the replay and consume rules including a concurrent run, signature encoding edge cases, key resolution, option parsing, the runner, its exit codes (0, 1 for an unclassified mismatch, a stale finding or a changed input hash, 2 when it cannot run) and the NOT_SUPPORTED path. The verifier tests also pass with the race detector (`go test -race ./internal/verify`).
 
 ## License
 
