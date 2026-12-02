@@ -2,6 +2,8 @@
 
 An independent AuthorizationV1 verifier in Go. It was written from the normative text and the locked vectors only, for the Go track of oxdeai/oxdeai issue 426 (base commit e288167). It is not an official OxDeAI implementation.
 
+A write-up of the run and what we learned from it is at https://tokenizen.nl/notes/we-wrote-a-verifier-from-the-spec. We wrote it ourselves, so read it as our account and check it against the commits and the public spec-gap register.
+
 Scope is verification only: parse, issuer and key resolution, Ed25519, expiry, audience, policy, intent binding, and replay as an input set. Issuing, gateway, network and persistence are out of scope. Only the Go standard library is used. There are no external modules.
 
 ## Run it
