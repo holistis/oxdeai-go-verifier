@@ -18,6 +18,8 @@ Everything below input/ and nothing else from the OxDeAI project. The sha256 val
 | docs/spec/test-vectors/canonicalization-v1.json | 0483ce636f97f69b19a854700535d8fab6bfd8c9ec1f9d3a56423a4fa29cbe82 |
 | docs/spec/verification/verification-v1.md | 232b2a5ae118b6af8e7b784e0ae0a4075e442fba8b609b5fe2cc533aaceee962 |
 
+Checked on 2026-12-02, after the code was finished: the eight files above other than ISSUE-426.md were compared by sha256 with the same paths in oxdeai/oxdeai at e288167 and are byte-identical. On current main the seven files under docs/spec are byte-identical too. SPEC.md differs on main; only section 11 was read here. The result in this repository was not re-run on main.
+
 Read in full: ISSUE-426.md, verification-v1.md, authorization-v1.md, canonicalization-v1.md, the four vector files. From SPEC.md only section 11 (KeySet and key rotation, lines 892 to 1040) was read in full. Its section headings were listed to find that section. Other parts of SPEC.md were not read.
 
 ## Not read
@@ -25,7 +27,8 @@ Read in full: ISSUE-426.md, verification-v1.md, authorization-v1.md, canonicaliz
 - packages/, go-harness/, python-harness/, scripts/ of the OxDeAI project, and the TypeScript reference.
 - Any other verifier or harness, in this repository, in its issues, or in another track.
 - Issue 430 and every issue other than the text of 426 in input/ISSUE-426.md. The spec-gap entries use local identifiers for that reason.
-- Nothing was fetched from the network. No web search, no GitHub access, no package download. The Go build uses the standard library only.
+- While the code was written, nothing was fetched from the network by the session that wrote it: no web search, no GitHub access, no package download. The Go build uses the standard library only. The input files themselves were fetched beforehand by the repository owner, one file at a time (see "Workspace" below).
+- After the code and the first run were finished (2026-12-01), issue 426 and issue 430 were read on 2026-12-02, at the maintainer's request, to file the gaps. No verifier or canonicalization code was changed after that reading.
 
 ## Other material used
 
@@ -61,9 +64,11 @@ Facts about the work that the history shows or that can be checked:
 Required by the second version of ISSUE-426 (section "AI-assisted tooling").
 
 - Tool and model: Claude Code, with the model Claude Sonnet 5.5. It wrote the code, the tests and these documents in this directory, on instruction of the repository owner.
-- Workspace: this repository only. Besides the repository files it held the pinned inputs listed above and nothing else from oxdeai/oxdeai. The session was instructed not to read other paths of the OxDeAI project and not to use the network. That restriction was an instruction. It was not enforced technically, and the session had web tools available that it did not use. The session also carried general notes of the repository owner that are unrelated to OxDeAI. To my knowledge none of them mentions OxDeAI.
+- Workspace: the repository folder (an ordinary folder on the owner's Windows machine). It held the repository's own files and input/, which has the nine files listed above and nothing else from oxdeai/oxdeai. It was not a clone of oxdeai/oxdeai and not a sparse checkout. The spec and vector files were fetched one file at a time with the GitHub contents API at e288167 into a scratch folder by another session of the owner, and then copied into input/ (see NOTICE). ISSUE-426.md is the issue text as printed by gh issue view. On 2026-12-02 the owner's code folders on both drives were searched, six levels deep, for a clone of oxdeai/oxdeai (git remotes and folder names). None was found.
+- Restriction: the session that wrote the code was told in its brief to read only input/ and not to use the network. That was an instruction. It was not enforced technically: the session's shell was not confined to that folder, and web tools were available that it did not use.
+- The brief for that session was written by another session of the owner. On 2026-12-01 that session had read the public text of issue 426 (the body and the first six comments, shortened) and a short summary of the repository, and had run a broad GitHub keyword search that listed oxdeai/oxdeai among many results. It read no verifier or harness code. The owner also keeps general notes on the machine. Two of them mention the OxDeAI issue. The note index that is loaded into sessions does not mention OxDeAI, and the brief did not point to the notes. I cannot show what the writing session did or did not read beyond this; the commit history and the unchanged non-test files are the evidence.
 - Known limit, as the issue says: the reference repository is public, so a model may have seen the reference in training. That cannot be excluded. I am not aware of any use of such knowledge, and every rule here is traceable to a sentence in the pinned texts or is listed as a gap.
 
 ## Public commit history
 
-The repository is a normal git history with small commits. It had not been pushed anywhere when this file was written. A public history exists only once the owner publishes it.
+The repository is a normal git history with small commits. It has been public since 2026-12-01 at github.com/holistis/oxdeai-go-verifier.
