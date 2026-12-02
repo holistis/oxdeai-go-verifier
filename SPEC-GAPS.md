@@ -2,7 +2,7 @@
 
 Every entry below was found while implementing from the pinned inputs only (see INDEPENDENCE.md). Each has the section, what is unclear, the fail-closed reading this verifier uses, and the vector cases it touches.
 
-Issue #430 (the spec-gap register) was not available to me: it is not part of the allowed inputs and I used no network. The identifiers here (G-01 and up) are local. Some entries may already exist in #430 and can be merged or dropped there. The issue text names SG-012 (key sets outside the normative perimeter) and SG-013 and SG-014 (no step and no verifier options in authorization-v1.json). G-02 and G-05 relate to those.
+Issue #430 (the spec-gap register) was not available to me: it is not part of the allowed inputs and I used no network. The identifiers here (G-01 and up) are local. Some entries may already exist in #430 and can be merged or dropped there. The issue text names SG-012 (key sets outside the normative perimeter) and SG-013 and SG-014 (no step and no verifier options in authorization-v1.json). G-02 and G-05 relate to those. On 2026-12-02, after the build, the entries were compared with #430 and with the filing of the Java track; where an entry already exists there, our filing in #430 says so.
 
 Only G-01 changes a result. It is the one mismatch in the four corpora. All other entries are readings that no vector contradicts, and they are listed so that a second implementation can compare its readings with these.
 
@@ -56,6 +56,8 @@ What is unclear: step 2 can fail with AUTH_MISSING_FIELD or with AUTH_SIGNATURE_
 
 Chosen reading, in the order the step text lists the checks: unknown top-level or nested signature field (AUTH_SIGNATURE_INVALID), then required fields and types (AUTH_MISSING_FIELD), then the legacy fields (AUTH_SIGNATURE_INVALID).
 
+The same question exists inside step 5, which can fail with AUTH_ALG_UNSUPPORTED, AUTH_MISSING_FIELD or AUTH_SIGNATURE_INVALID. Chosen reading, in this order: the algorithm for the encoding (flat form: exactly Ed25519; nested form: Ed25519 or ed25519), then the ambiguity rule when top-level alg or kid sit next to the nested ones (AUTH_ALG_UNSUPPORTED), then the expiry fields (an expiry or expires_at that is not a safe integer, none present, or a flat artifact without expiry: AUTH_MISSING_FIELD; both present and different: AUTH_SIGNATURE_INVALID). So an artifact with alg EdDSA and no expiry field gives AUTH_ALG_UNSUPPORTED here. A missing signature.alg, signature.kid or signature.sig is not checked at step 5 but at step 2, as a required field.
+
 Affected: none. p-006 has one defect at step 2.
 
 ## G-05 Public key encoding
@@ -74,7 +76,7 @@ Sections: SPEC.md section 11 part 4 step 4 ("the key entry alg equals the artifa
 
 What is unclear: a literal reading of SPEC.md would reject every Encoding B artifact against an Ed25519 key entry. authorization-v1.md section 8 says the opposite. SPEC.md section 11 is outside the normative perimeter (SG-012), so authorization-v1.md governs.
 
-Chosen reading: the key entry must have alg exactly Ed25519 for both encodings. A kid found only in an entry with another alg, a kid that matches more than one entry, and a malformed entry that claims the kid all fail at step 8 with AUTH_KID_UNKNOWN. The other issuers' key sets are never searched.
+Chosen reading: the key entry must have alg exactly Ed25519 for both encodings. A kid found only in an entry with another alg, a kid that matches more than one entry, and a malformed entry that claims the kid all fail at step 8 with AUTH_KID_UNKNOWN. The other issuers' key sets are never searched. Every key set whose issuer equals the artifact issuer is searched, so a kid found only in a second set of the same issuer is accepted, and a kid found once in each of two sets of that issuer is ambiguous and fails.
 
 Affected: w-003, w-007, w-008b. w-003 is expected to verify with an Ed25519 key entry, which confirms the authorization-v1.md reading.
 
