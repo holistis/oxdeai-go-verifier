@@ -445,6 +445,15 @@ func TestStep15And16(t *testing.T) {
 	mustResult(t, Verify(art, cfg, &Boundary{Action: []byte(`{"tool":"other"}`), State: []byte(`{"spent":1}`)}), 15, CodeIntentHashMismatch)
 	// Only the action presented: the state is not checked.
 	mustResult(t, Verify(art, baseConfig(), &Boundary{Action: []byte(action)}), 0, "")
+	// Only the state presented: the action is not checked (the locked vectors sb-auth-allow-valid and sb-auth-state-mismatch do this).
+	mustResult(t, Verify(art, baseConfig(), &Boundary{State: []byte(state)}), 0, "")
+	// A boundary that presents neither binds nothing: fail closed at step 15, and nothing is consumed.
+	cfg = baseConfig()
+	mustResult(t, Verify(art, cfg, &Boundary{}), 15, CodeIntentHashMismatch)
+	if cfg.Replay.IsConsumed(tAuthID) {
+		t.Fatal("a boundary that presents nothing must leave the auth_id unconsumed")
+	}
+	mustResult(t, Verify(art, cfg, &Boundary{Action: nil, State: nil}), 15, CodeIntentHashMismatch)
 
 	// Consumption: the first presentation spends the id, the second is a replay.
 	cfg = baseConfig()

@@ -28,7 +28,7 @@ Read in full: ISSUE-426.md, verification-v1.md, authorization-v1.md, canonicaliz
 - Any other verifier or harness, in this repository, in its issues, or in another track.
 - Issue 430 and every issue other than the text of 426 in input/ISSUE-426.md. The spec-gap entries use local identifiers for that reason.
 - While the code was written, nothing was fetched from the network by the session that wrote it: no web search, no GitHub access, no package download. The Go build uses the standard library only. The input files themselves were fetched beforehand by the repository owner, one file at a time (see "Workspace" below).
-- After the code and the first run were finished (2026-12-01), issue 426 and issue 430 were read on 2026-12-02, at the maintainer's request, to file the gaps. No verifier or canonicalization code was changed after that reading.
+- After the code and the first run were finished (2026-12-01), issue 426 and issue 430 were read on 2026-12-02, at the maintainer's request, to file the gaps. After that reading one change was made to the verifier code, a fail-closed fix described under "Facts about the work" below. Nothing else in the verifier or the canonicalization was changed.
 
 ## Other material used
 
@@ -55,7 +55,7 @@ The commit history is the record. In order (run `git log --reverse` to see it):
 
 Facts about the work that the history shows or that can be checked:
 
-- No verifier or canonicalization code was changed after the first run of the corpora. From step 5 on, the non-test files of internal/canon and internal/verify are unchanged. `git diff d4e367d HEAD -- internal/verify internal/canon` shows only test files.
+- No verifier or canonicalization code was changed after the first run of the corpora, with one exception made on 2026-12-02: a boundary that presents neither an action nor a state snapshot is now denied at step 15 (internal/verify/verify.go, bindBoundary, 7 added lines, and a test). It changes no corpus result (47 of 48 before and after). It was found when the gap entries were compared with #430 and the Java filing, and it is described in SPEC-GAPS.md G-03. Apart from that change, the non-test files of internal/canon and internal/verify are unchanged from step 5 on: `git diff d4e367d HEAD -- internal/verify internal/canon` shows test files and that one function.
 - The mismatch was not tuned away. It was classified with a reasoned entry (G-01).
 - The unit tests and a set of hand made mutations of the code (swapped steps, changed boundaries, removed checks) were used to check that the tests fail when the code is wrong. Mutants that survived were either equivalent (a redundant explicit check that another check already covers) or led to a stronger test, and the tests were then tightened (steps 3 and 8).
 

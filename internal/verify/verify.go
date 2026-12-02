@@ -178,6 +178,13 @@ func Verify(artifact []byte, cfg *Config, b *Boundary) Result {
 }
 
 func bindBoundary(art *artifact, b *Boundary) (Result, bool) {
+	// A boundary that presents neither an action nor a state snapshot binds
+	// nothing, and a missing input fails closed (verification-v1.md section
+	// 9.3). One of the two is enough: the locked vectors sb-auth-allow-valid
+	// and sb-auth-state-mismatch present only a snapshot. See SPEC-GAPS.md G-03.
+	if b.Action == nil && b.State == nil {
+		return deny(15, CodeIntentHashMismatch), true
+	}
 	if b.Action != nil {
 		canonical, err := canon.CanonicalizeJSON(b.Action)
 		if err != nil || canon.SHA256Hex(canonical) != art.intentHash {
