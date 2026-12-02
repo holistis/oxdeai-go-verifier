@@ -86,7 +86,7 @@ Section: SPEC.md section 11 parts 3 and 7; verification-v1.md section 5 step 9.
 
 What is unclear: `status` is described with examples (active, retired, revoked) and no rule says which values may verify. The window text says reject "before" not_before and "after" not_after, so the instants themselves are not addressed. Whether a retired key may still verify older artifacts is open.
 
-Chosen reading: a status other than "active" fails at step 9. The window is inclusive at both ends (reject when now is below not_before or above not_after). A status or time field with the wrong type fails at step 9.
+Chosen reading: a key entry without a status field counts as active (the SPEC.md section 11 example key has none), and any status other than "active" fails at step 9. The window is inclusive at both ends (reject when now is below not_before or above not_after). A status or time field of the wrong type makes the entry malformed, and a malformed entry that claims the kid fails at step 8 with AUTH_KID_UNKNOWN, not at step 9.
 
 Affected: none at the boundary. p-008 uses a not_after five seconds before now.
 
