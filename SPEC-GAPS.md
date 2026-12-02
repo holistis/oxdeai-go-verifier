@@ -114,7 +114,7 @@ Affected: none.
 
 Sections: verification-v1.md section 4 and section 5 preconditions; the corpus headers (precedence and wire-encoding).
 
-What is unclear: the option names (expectedIssuer, expectedAudience, expectedPolicyId, trustedAuthorizationAuthorities with policyId, consumedAuthIds, mode, requireSignatureVerification, maxFutureIssuedAtSkewSeconds) appear in the vectors, not in the spec. The spec does not say what happens when the expected audience is not configured, when the authority list is configured but empty, when the mode is not strict, or when signature verification is switched off. The deprecated HMAC path needs legacyHmacSecret, which no vector supplies.
+What is unclear: the option names (expectedIssuer, expectedAudience, expectedPolicyId, trustedAuthorizationAuthorities with policyId, consumedAuthIds, mode, requireSignatureVerification, maxFutureIssuedAtSkewSeconds) appear in the vectors, not in the spec. Section 9.3 settles that a missing input fails closed, and this verifier follows it for a missing expected audience. The spec does not say what a configured but empty authority list means, what happens when the mode is not strict, or when signature verification is switched off. The deprecated HMAC path needs legacyHmacSecret, which no vector supplies.
 
 Chosen reading:
 
