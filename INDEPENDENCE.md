@@ -1,6 +1,6 @@
 # Independence declaration
 
-This verifier was written from the normative text and the locked vectors of oxdeai/oxdeai at e288167 only. This file says what was read, what was not, in which order the work was done, and how the work was restricted.
+This verifier was written from the normative text and the locked vectors of oxdeai/oxdeai at e288167 only. This file says what was read, what was not, in which order the work was done, and how the work was restricted. The sections below up to "Public commit history" describe the writing and the first run at e288167. The last section, "Re-run at 65719d4", describes the re-run of 4 December 2026 at the new base; no verifier code was written for it.
 
 ## Inputs read
 
@@ -72,3 +72,47 @@ Required by the second version of ISSUE-426 (section "AI-assisted tooling").
 ## Public commit history
 
 The repository is a normal git history with small commits. It has been public since 2026-12-01 at github.com/holistis/oxdeai-go-verifier.
+
+## Re-run at 65719d4 (2026-12-04)
+
+Why: on 2026-12-03 at 23:52 UTC the maintainer asked in issue 426 for the corpora to be re-run at base 65719d4 (SG-013 merged) and the result table to be posted.
+
+### Inputs now
+
+The same nine files as above, byte for byte from oxdeai/oxdeai at the full commit 65719d491263c0b78af104e55361c287212e65ed, except ISSUE-426.md, which is the current text of issue 426 (the maintainer edited it). The hashes are those of INPUT-MANIFEST.sha256; the runner recomputes them on every run.
+
+| File | sha256 | Against the pin at e288167 |
+|---|---|---|
+| ISSUE-426.md | f6e674df409f7a1e00dce2f2170f771d7f22cad2f88deb719920d63c29a26519 | text edited by the maintainer |
+| SPEC.md | aa220c9133984ee9c46ebd6c1ab2472e21f4430884e69e8f0998f222c402ce3e | differs, outside section 11 (see below) |
+| docs/spec/artifacts/authorization-v1.md | dfe4c40e0be53ba0dcf743a0772c6ad17c058238a986d4c14cf6ac60f2d124c4 | differs (two passages) |
+| docs/spec/core/canonicalization-v1.md | 0ab7b1afad65194d6faedf4c140dcd892214606e855b30b28f4e0e83e5b6ec75 | identical |
+| docs/spec/test-vectors/authorization-precedence-v1.json | a1e2d682a9926f9100f81e5c9afc8693bce9885c7cb64f35b812e5905f0fdd20 | identical |
+| docs/spec/test-vectors/authorization-v1.json | b0209a08f7d2c24779b1684a9d94527ea7f7dc906134abe917b0ae616749403b | differs (one vector) |
+| docs/spec/test-vectors/authorization-wire-encoding-v1.json | ad8a1d2573ded7617753f1b39040484607aade737b34dc4fe9c0fbe409c22eb7 | identical |
+| docs/spec/test-vectors/canonicalization-v1.json | 0483ce636f97f69b19a854700535d8fab6bfd8c9ec1f9d3a56423a4fa29cbe82 | identical |
+| docs/spec/verification/verification-v1.md | 232b2a5ae118b6af8e7b784e0ae0a4075e442fba8b609b5fe2cc533aaceee962 | identical |
+
+The maintainer's statement that only authorization-v1.md and authorization-v1.json changed under docs/spec is confirmed by these hashes. SPEC.md also differs. Its diff was computed and only the positions of the six changed blocks were looked at (lines 768 to 889 of the old file); they all lie before section 11, which starts at line 892 of the old file and at line 890 of the new one, and nothing after them changed, so section 11 (the only part read here) is byte-identical. The changed passages of SPEC.md were not read.
+
+The diff of the two changed files under docs/spec was read in full: rule 5 of "Expiry field resolution" now says "in either signature shape (flat or nested)"; the paragraph before the table of section 14 now says that auth-expiry-wins-over-expires-at is determined by AUTH_SIGNATURE_INVALID at step 5 and also yields AUTH_EXPIRED; the vector description and its expected.error (EXPIRED before, INVALID_SIGNATURE now) changed accordingly.
+
+### How the files were fetched and what else was read
+
+- Each file was fetched one at a time with the GitHub contents API at the full commit above. Before that, the listing of docs/spec and of its four subdirectories (artifacts, core, test-vectors, verification) at that commit was read: names, sizes and git hashes only, to see which files exist there.
+- Issues: the whole text of issue 426, including the comment of 2026-12-03 23:52 UTC that asks for this re-run, and the comment of 2026-12-03 23:39 UTC in issue 430 ("SG-013 implementation follow-up").
+- Not read: pull request 447 (the maintainer says it also aligns the project's own corpus consumers, which is harness code), any other issue or pull request, any code of the project, the TypeScript reference, and the repositories of the other tracks. Nothing was cloned.
+
+### Order of work
+
+1. Fetch the files and compare their hashes with the pins (the table above).
+2. Pin them in input/ and INPUT-MANIFEST.sha256, with no code change. First run: 48 of 48 match, 0 mismatch. The runner exits 1 only because KNOWN-FINDINGS.json still lists G-01, a finding that no longer occurs ("stale finding").
+3. Empty KNOWN-FINDINGS.json. Adjust the tests that assumed one mismatch. The runner tests now build a copy of the input with the old expectation of that one vector put back (EXPIRED) to have a real mismatch for the exit code 1 case and the classified case.
+4. Mutation check on the check at step 5 of rule 5: with the conflict never rejected the locked corpora and the tests fail; with it rejected only for nested signatures the locked corpora still give 48 of 48 and only the unit test case "flat differing alias" fails. That is G-16.
+5. Update README.md, SPEC-GAPS.md and this file.
+
+No non-test Go file changed in this re-run (internal/verify and internal/canon are as in ef6da34; `git diff ef6da34 HEAD -- cmd internal ':!*_test.go'` is empty).
+
+### AI tooling
+
+Same as above and still required by the second version of ISSUE-426: Claude Code with the model Claude Sonnet 5.5, on instruction of the repository owner. This session did the re-run and the documentation; it wrote no verifier code. Its shell and web tools were not confined to a folder, and the session had web and GitHub access, which it used for other matters of the owner on the same day as well. For the work on oxdeai/oxdeai it was instructed to fetch only the files listed above and to read only the issue texts listed above. That was an instruction and not a technical restriction. The session knew of the earlier work from the owner's notes.
