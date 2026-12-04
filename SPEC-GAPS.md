@@ -4,7 +4,7 @@ Every entry below was found while implementing from the pinned inputs only (see 
 
 Issue #430 (the spec-gap register) was not available to me: it is not part of the allowed inputs and I used no network. The identifiers here (G-01 and up) are local. Some entries may already exist in #430 and can be merged or dropped there. The issue text names SG-012 (key sets outside the normative perimeter) and SG-013 and SG-014 (no step and no verifier options in authorization-v1.json). G-02 and G-05 relate to those. On 2026-12-02, after the build, the entries were compared with #430 and with the filing of the Java track; where an entry already exists there, our filing in #430 says so.
 
-Only G-01 changes a result. It is the one mismatch in the four corpora. All other entries are readings that no vector contradicts, and they are listed so that a second implementation can compare its readings with these.
+At base e288167 only G-01 changed a result: it was the one mismatch in the four corpora. It is resolved at base 65719d4 (see the status at the end of G-01), and since then no entry changes a result. All other entries are readings that no vector contradicts, and they are listed so that a second implementation can compare its readings with these.
 
 ## G-01 Conflicting expiry fields: AUTH_SIGNATURE_INVALID or AUTH_EXPIRED
 
@@ -22,6 +22,8 @@ Chosen reading: step order wins (verification-v1.md section 5 says it governs). 
 Affected: authorization-v1.json, case auth-expiry-wins-over-expires-at. Expected DENY AUTH_EXPIRED, got DENY AUTH_SIGNATURE_INVALID at step 5. Classified as spec-gap (KNOWN-FINDINGS.json). The corpus predates the v1.2 reordering, so the expectation may also be a stale reference value. I cannot tell which without the reference, which I did not read.
 
 How to close it: either state in section 14 that this case is determined by AUTH_SIGNATURE_INVALID, or move the conflicting-expiry check behind step 11 in section 5.
+
+Status at base 65719d4 (checked on 2026-12-04): resolved in the spec, in the direction of the chosen reading. Rule 5 now reads "If both fields are present and differ, in either signature shape (flat or nested): reject with AUTH_SIGNATURE_INVALID". The paragraph before the table in section 14 now says that auth-expiry-wins-over-expires-at "is determined by AUTH_SIGNATURE_INVALID at step 5" and also yields AUTH_EXPIRED, and the corpus expects INVALID_SIGNATURE for that case. The first run of this verifier on the new inputs, with the code unchanged, gives DENY AUTH_SIGNATURE_INVALID at step 5 and so matches. The entry stays as the record of what the texts said at e288167. KNOWN-FINDINGS.json is empty again.
 
 ## G-02 The authorization-v1.json corpus gives no verifier inputs
 
@@ -181,3 +183,15 @@ Section: verification-v1.md section 6 step 8 ("same contract as step 6 of sectio
 What is unclear: step 6 of section 5 is the expected issuer check. The issued_at plausibility check is step 12. Delegation is out of scope here, so this is only noted.
 
 Affected: none.
+
+## G-16 No locked vector covers the flat signature shape of the expiry rules
+
+Sections: authorization-v1.md section 5 ("Expiry field resolution" rules 3 and 5, as worded at 65719d4); the four locked corpora.
+
+What is unclear: nothing in the text. This is a coverage observation. Rule 3 says a flat signature signs `expiry` and not `expires_at`, so an artifact with only `expires_at` must be rejected with AUTH_MISSING_FIELD, and an `expires_at` beside `expiry` is accepted only if it is equal. Rule 5 now says that differing fields are rejected with AUTH_SIGNATURE_INVALID "in either signature shape (flat or nested)". Across the four locked corpora exactly one vector has both fields: auth-expiry-wins-over-expires-at in authorization-v1.json, which has a nested signature. No vector has a flat artifact with `expires_at`. A verifier that applies rule 5 to the nested shape only, or that skips rule 3, still gets every locked case right.
+
+Evidence: with the check at step 5 restricted to nested signatures, `go run ./cmd/verify-vectors` still gives 48 of 48 and only the unit test case "flat differing alias" of TestStep5Expiry in internal/verify fails. With the check removed altogether, the locked corpora fail. The unit test cases "flat only expires_at" and "flat equal alias accepted" cover rule 3 and the equal alias; no locked vector does.
+
+Chosen reading: rules 3 and 5 as written, for both shapes (AUTH_MISSING_FIELD for a flat artifact without `expiry`, AUTH_SIGNATURE_INVALID at step 5 for differing fields in either shape, equal fields accepted).
+
+Affected: none today. A vector per case (flat differing, flat only `expires_at`, flat equal alias) would let a second implementation be held to the wording.

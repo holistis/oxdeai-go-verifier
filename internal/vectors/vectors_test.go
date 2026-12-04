@@ -69,7 +69,7 @@ func TestLockedCorpora(t *testing.T) {
 	want := map[string][3]int{ // cases, match, mismatch
 		"authorization-precedence-v1.json":    {15, 15, 0},
 		"authorization-wire-encoding-v1.json": {10, 10, 0},
-		"authorization-v1.json":               {12, 11, 1},
+		"authorization-v1.json":               {12, 12, 0},
 		"canonicalization-v1.json":            {11, 11, 0},
 	}
 	for _, c := range corpora {
@@ -92,7 +92,7 @@ func TestLockedCorpora(t *testing.T) {
 			t.Errorf("%s: cases=%d match=%d mismatch=%d, want %v", c.Name, len(c.Rows), match, mismatch, w)
 		}
 	}
-	if totals.Cases != 48 || totals.Match != 47 || totals.Mismatch != 1 || totals.Unclassified != 0 || totals.NotSupported != 0 || totals.StepDiffers != 0 {
+	if totals.Cases != 48 || totals.Match != 48 || totals.Mismatch != 0 || totals.Classified != 0 || totals.Unclassified != 0 || totals.NotSupported != 0 || totals.StepDiffers != 0 {
 		t.Errorf("totals: %+v", totals)
 	}
 }
